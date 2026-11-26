@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#08000f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Noise Jammer – neon pink Monotron-style analog synth with noise, drones, sequencer & auto-jam" />
+  <title>Noise Jammer</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="header">
+      <div class="logo">
+        <span class="logo-main">NOISE</span>
+        <span class="logo-sub">JAMMER</span>
+      </div>
+      <div class="status">
+        <span id="midiDot" class="midi-dot" title="MIDI"></span>
+        <button id="powerBtn" class="power-btn" title="Start Audio">⏻</button>
+        <span id="statusText" class="status-text">OFF</span>
+      </div>
+    </header>
+
+    <div class="viz-container">
+      <canvas id="scope"></canvas>
+      <div class="viz-label">SCOPE</div>
+    </div>
+
+    <div class="ribbon" id="ribbon">
+      <div class="ribbon-track">
+        <div id="ribbonPos" class="ribbon-pos"></div>
+      </div>
+      <div class="ribbon-notes">
+        <span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>A</span><span>B</span><span>C</span>
+      </div>
+    </div>
+
+    <div class="keyboard-wrap">
+      <div id="keyboard" class="keyboard"></div>
+    </div>
+
+    <div class="controls">
+      <div class="module">
+        <div class="module-title">VCO</div>
+        <div class="knob-row">
+          <div class="knob-group">
+            <label>WAVE</label>
+            <select id="waveSelect" class="wave-select">
+              <option value="sawtooth">SAW</option>
+              <option value="square">SQR</option>
+              <option value="triangle">TRI</option>
+              <option value="sine">SIN</option>
+              <option value="noise">NSE</option>
+            </select>
+          </div>
+          <div class="knob-group">
+            <label>OCT</label>
+            <input type="range" id="octave" min="-2" max="2" step="1" value="0" class="slider" />
+            <span class="val" id="octaveVal">0</span>
+          </div>
+        </div>
+        <div class="knob-row">
+          <div class="knob-group">
+            <label>DET</label>
+            <input type="range" id="detune" min="-50" max="50" value="0" class="slider" />
+            <span class="val" id="detuneVal">0</span>
+          </div>
+          <div class="knob-group">
+            <label>GLIDE</label>
+            <input type="range" id="glide" min="0" max="0.8" step="0.01" value="0.04" class="slider" />
+            <span class="val" id="glideVal">0.04</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="module">
+        <div class="module-title">VCF</div>
+        <div class="knob-row">
+          <div class="knob-group">
+            <label>CUT</label>
+            <input type="range" id="cutoff" min="40" max="12000" value="2200" class="slider" />
+            <span class="val" id="cutoffVal">2.2k</span>
+          </div>
+          <div class="knob-group">
+            <label>RES</label>
+            <input type="range" id="resonance" min="0" max="28" step="0.1" value="5" class="slider" />
+            <span class="val" id="resVal">5.0</span>
+          </div>
+        </div>
+        <div class="knob-row">
+          <div class="knob-group">
+            <label>ENV</label>
+            <input type="range" id="envToCut" min="0" max="1" step="0.01" value="0.35" class="slider" />
+            <span class="val" id="envToCutVal">0.35</span>
+          </div>
+          <div class="knob-group">
+            <label>LFO</label>
+            <input type="range" id="lfoToCut" min="0" max="1" step="0.01" value="0.25" class="slider" />
+            <span class="val" id="lfoToCutVal">0.25</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="module">
+        <div class="module-title">LFO</div>
+        <div class="knob-row">
+          <div class="knob-group">
+            <label>RATE</label>
+            <input type="range" id="lfoRate" min="0.05" max="35" step="0.05" value="4" class="slider" />
+            <span class="val" id="lfoRateVal">4.0</span>
+          </div>
+          <div class="knob-group">
+            <label>DEPTH</label>
+            <input type="range" id="lfoDepth" min="0" max="1" step="0.01" value="0.35" class="slider" />
+            <span class="val" id="lfoDepthVal">0.35</span>
+          </div>
+        </div>
+        <div class="knob-row">
+          <div class="knob-group">
+            <label>WAVE</label>
+            <select id="lfoWave" class="wave-select">
+              <option value="sine">SIN</option>
+              <option value="triangle">TRI</option>
+              <option value="square">SQR</option>
+              <option value="sawtooth">SAW</option>
+            </select>
+          </div>
+          <div class="knob-group">
+            <label>→PIT</label>
+            <input type="range" id="lfoToPitch" min="0" max="1" step="0.01" value="0.12" class="slider" />
+            <span class="val" id="lfoToPitchVal">0.12</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="module">
+        <div class="module-title">ENV / AMP</div>
+        <div class="knob-row">
+          <div class="knob-group">
+            <label>ATK</label>
+            <input type="range" id="attack" min="0.001" max="1.5" step="0.001" value="0.01" class="slider" />
+            <span class="val" id="attackVal">0.01</span>
+          </div>
+          <div class="knob-group">
+            <label>REL</label>
+            <input type="range" id="release" min="0.02" max="3.5" step="0.01" value="0.28" class="slider" />
+            <span class="val" id="releaseVal">0.28</span>
+          </div>
+        </div>
+        <div class="knob-row">
+          <div class="knob-group">
+            <label>VOL</label>
+            <input type="range" id="volume" min="0" max="1" step="0.01" value="0.72" class="slider" />
+            <span class="val" id="volumeVal">0.72</span>
+          </div>
+          <div class="knob-group">
+            <label>DRIVE</label>
+            <input type="range" id="drive" min="0" max="1" step="0.01" value="0.35" class="slider" />
+            <span class="val" id="driveVal">0.35</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="module">
+        <div class="module-title">DELAY / FB</div>
+        <div class="knob-row">
+          <div class="knob-group">
+            <label>TIME</label>
+            <input type="range" id="delayTime" min="0.01" max="1.4" step="0.01" value="0.22" class="slider" />
+            <span class="val" id="delayTimeVal">0.22</span>
+          </div>
+          <div class="knob-group">
+            <label>FB</label>
+            <input type="range" id="feedback" min="0" max="0.94" step="0.01" value="0.45" class="slider" />
+            <span class="val" id="feedbackVal">0.45</span>
+          </div>
+        </div>
+        <div class="knob-row">
+          <div class="knob-group">
+            <label>MIX</label>
+            <input type="range" id="delayMix" min="0" max="1" step="0.01" value="0.32" class="slider" />
+            <span class="val" id="delayMixVal">0.32</span>
+          </div>
+          <div class="knob-group">
+            <label>LFO</label>
+            <input type="range" id="lfoToDelay" min="0" max="1" step="0.01" value="0.18" class="slider" />
+            <span class="val" id="lfoToDelayVal">0.18</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="module">
+        <div class="module-title">NOISE / FX</div>
+        <div class="knob-row">
+          <div class="knob-group">
+            <label>FOLD</label>
+            <input type="range" id="fold" min="0" max="1" step="0.01" value="0.15" class="slider" />
+            <span class="val" id="foldVal">0.15</span>
+          </div>
+          <div class="knob-group">
+            <label>CRUSH</label>
+            <input type="range" id="crush" min="0" max="1" step="0.01" value="0.1" class="slider" />
+            <span class="val" id="crushVal">0.10</span>
+          </div>
+        </div>
+        <div class="knob-row">
+          <div class="knob-group">
+            <label>NOISE</label>
+            <input type="range" id="noiseAmt" min="0" max="1" step="0.01" value="0.2" class="slider" />
+            <span class="val" id="noiseAmtVal">0.20</span>
+          </div>
+          <div class="knob-group">
+            <label>VERB</label>
+            <input type="range" id="reverb" min="0" max="1" step="0.01" value="0.15" class="slider" />
+            <span class="val" id="reverbVal">0.15</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="seq-section">
+      <div class="seq-header">
+        <div class="module-title">SEQUENCER</div>
+        <div class="seq-controls">
+          <button id="seqPlay" class="btn">▶</button>
+          <button id="seqClear" class="btn small">CLR</button>
+          <label class="bpm-label">BPM
+            <input type="number" id="bpm" value="128" min="40" max="240" class="bpm-input" />
+          </label>
+        </div>
+      </div>
+      <div id="sequencer" class="sequencer"></div>
+      <div class="seq-info">tap = toggle • long-press = change note</div>
+    </div>
+
+    <div class="bottom-row">
+      <div class="presets-section">
+        <div class="module-title">PRESETS</div>
+        <div class="preset-grid" id="presetGrid">
+          <button class="preset-btn" data-preset="bass">BASS</button>
+          <button class="preset-btn" data-preset="lead">LEAD</button>
+          <button class="preset-btn" data-preset="drone">DRONE</button>
+          <button class="preset-btn" data-preset="chaos">CHAOS</button>
+          <button class="preset-btn" data-preset="pluck">PLUCK</button>
+          <button class="preset-btn" data-preset="acid">ACID</button>
+        </div>
+      </div>
+      <div class="jam-section">
+        <div class="module-title">AUTO-JAM</div>
+        <div class="jam-controls">
+          <button id="jamBtn" class="btn jam-btn">START JAM</button>
+          <div class="jam-options">
+            <label><input type="checkbox" id="jamSeq" checked /> Seq</label>
+            <label><input type="checkbox" id="jamMod" checked /> Mod</label>
+            <label><input type="checkbox" id="jamNoise" /> Chaos</label>
+          </div>
+          <div class="jam-status" id="jamStatus">ready</div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer">
+      Noise Jammer • neon pink analog chaos • multi-touch ready
+    </footer>
+  </div>
+
+  <script src="js/synth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(console.warn);
+    }
+  </script>
+</body>
+</html>
